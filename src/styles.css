@@ -45,3 +45,44 @@ body {
   margin-bottom: 16px;
 }
 
+
+.snake-game {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.snake-game__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.snake-board {
+  display: grid;
+  width: min(100%, 480px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #ecfdf3;
+  border: 1px solid #bbf7d0;
+  border-radius: 14px;
+}
+
+.snake-cell {
+  border: 1px solid rgba(34, 197, 94, 0.08);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.snake-cell--snake {
+  background: #16a34a;
+  border-color: #15803d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.snake-cell--food {
+  background: #f97316;
+  border-color: #ea580c;
+  border-radius: 50%;
+}

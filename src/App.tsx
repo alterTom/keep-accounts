@@ -1,9 +1,10 @@
-import { Button, Card, ConfigProvider, Layout, message, Space, Typography } from 'antd';
+import { Button, Card, ConfigProvider, Layout, message, Modal, Space, Typography } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { CategoryManager } from './features/categories/CategoryManager';
 import { ExportButton } from './features/export/ExportButton';
+import { SnakeGame } from './features/games/SnakeGame';
 import { ExpenseFilters } from './features/expenses/ExpenseFilters';
 import { ExpenseForm } from './features/expenses/ExpenseForm';
 import { ExpenseList } from './features/expenses/ExpenseList';
@@ -24,6 +25,7 @@ export function App() {
   const [loading, setLoading] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [categoryManagerOpen, setCategoryManagerOpen] = useState(false);
+  const [snakeGameOpen, setSnakeGameOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
   const loadCategories = async () => {
@@ -84,6 +86,7 @@ export function App() {
             <Text className="app-subtitle">记录每一笔人民币花销，按两级分类查看支出。</Text>
           </Space>
           <Space>
+            <Button size="large" onClick={() => setSnakeGameOpen(true)}>小游戏</Button>
             <Button size="large" onClick={() => setCategoryManagerOpen(true)}>分类管理</Button>
             <ExportButton filters={filters} />
             <Button type="primary" size="large" onClick={openCreateForm}>新增支出</Button>
@@ -113,6 +116,16 @@ export function App() {
         onClose={() => setFormOpen(false)}
         onSaved={loadData}
       />
+      <Modal
+        title="贪吃蛇小游戏"
+        open={snakeGameOpen}
+        onCancel={() => setSnakeGameOpen(false)}
+        footer={null}
+        width={560}
+        destroyOnHidden
+      >
+        <SnakeGame />
+      </Modal>
       <CategoryManager
         open={categoryManagerOpen}
         categories={categoryItems}
@@ -122,3 +135,4 @@ export function App() {
     </ConfigProvider>
   );
 }
+

@@ -11,3 +11,4 @@ npm-debug.log*
 outputs/
 convert_pdf_to_docx.py
 convert_pdf_to_image_docx.py
+release-snake-test/
