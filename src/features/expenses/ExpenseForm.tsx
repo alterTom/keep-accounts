@@ -1,8 +1,7 @@
 import { Button, DatePicker, Form, Input, InputNumber, message, Modal } from 'antd';
 import dayjs from 'dayjs';
-import { useEffect, useState } from 'react';
-import { categories } from '../../shared/categories';
-import type { Expense, PaymentMethod } from '../../shared/types';
+import { useEffect, useMemo, useState } from 'react';
+import type { CategoryDefinition, Expense, PaymentMethod } from '../../shared/types';
 import { CategorySelect } from './CategorySelect';
 import { createExpenseInput, getErrorMessage } from './expenseFormModel';
 import { PaymentMethodSelect } from './PaymentMethodSelect';
@@ -18,17 +17,19 @@ type FormValues = {
 
 type Props = {
   open: boolean;
+  categories: CategoryDefinition[];
   expense?: Expense | null;
   onClose(): void;
   onSaved(): void;
 };
 
-export function ExpenseForm({ open, expense, onClose, onSaved }: Props) {
+export function ExpenseForm({ open, categories, expense, onClose, onSaved }: Props) {
   const [form] = Form.useForm<FormValues>();
   const isEdit = Boolean(expense);
   const [saving, setSaving] = useState(false);
+  const firstCategory = categories[0];
 
-  const initialValues: FormValues = expense
+  const initialValues: FormValues = useMemo(() => expense
     ? {
         amount: expense.amount,
         date: dayjs(expense.date),
@@ -40,17 +41,17 @@ export function ExpenseForm({ open, expense, onClose, onSaved }: Props) {
     : {
         amount: 0,
         date: dayjs(),
-        category: categories[0].name,
-        subcategory: categories[0].children[0],
+        category: firstCategory?.name ?? '',
+        subcategory: firstCategory?.children[0] ?? '',
         paymentMethod: '微信',
         note: '',
-      };
+      }, [expense, firstCategory]);
 
   useEffect(() => {
     if (open) {
       form.setFieldsValue(initialValues);
     }
-  }, [open, expense]);
+  }, [open, expense, initialValues, form]);
 
   const save = async () => {
     setSaving(true);
@@ -86,6 +87,7 @@ export function ExpenseForm({ open, expense, onClose, onSaved }: Props) {
           {() => (
             <Form.Item label="分类" required>
               <CategorySelect
+                categories={categories}
                 category={form.getFieldValue('category')}
                 subcategory={form.getFieldValue('subcategory')}
                 onChange={(category, subcategory) => form.setFieldsValue({ category, subcategory })}

@@ -1,4 +1,4 @@
-# Keep Accounts 记账 App
+# 记账App
 
 这是一个面向 Windows 的个人记账 App，首版 MVP 采用以下已确认技术方案：
 

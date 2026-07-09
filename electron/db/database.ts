@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import { app } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ensureCategorySchema, seedDefaultCategories } from './categoryRepository.js';
 
 export const createDatabase = () => {
   const dataDir = path.join(app.getPath('userData'), 'data');
@@ -21,5 +22,7 @@ export const createDatabase = () => {
       updated_at TEXT NOT NULL
     );
   `);
+  ensureCategorySchema(database);
+  seedDefaultCategories(database);
   return database;
 };

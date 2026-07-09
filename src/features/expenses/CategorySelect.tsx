@@ -1,14 +1,19 @@
 import { Select, Space } from 'antd';
-import { categories } from '../../shared/categories';
+import type { CategoryDefinition } from '../../shared/types';
 
 type Props = {
+  categories: CategoryDefinition[];
   category?: string;
   subcategory?: string;
   onChange(category: string, subcategory: string): void;
 };
 
-export function CategorySelect({ category, subcategory, onChange }: Props) {
+export function CategorySelect({ categories, category, subcategory, onChange }: Props) {
   const currentCategory = categories.find((item) => item.name === category) ?? categories[0];
+
+  if (!currentCategory) {
+    return null;
+  }
 
   return (
     <Space.Compact block>

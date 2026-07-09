@@ -1,4 +1,25 @@
-export const categories = [
+export type CategoryType = 'default' | 'custom';
+
+export type CategoryDefinition = {
+  name: string;
+  children: string[];
+};
+
+export type CategoryItem = {
+  id: number;
+  name: string;
+  subcategory: string;
+  type: CategoryType;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CategoryInput = {
+  name: string;
+  subcategory: string;
+};
+
+export const defaultCategories: CategoryDefinition[] = [
   { name: '餐饮', children: ['早餐', '午餐', '晚餐', '饮料咖啡', '零食水果', '外卖', '聚餐'] },
   { name: '交通', children: ['公交地铁', '打车网约车', '火车高铁', '飞机', '加油充电', '停车过路费', '车辆保养'] },
   { name: '居家生活', children: ['房租房贷', '水电燃气', '物业管理', '日用品', '家具家电', '维修清洁'] },
@@ -11,6 +32,8 @@ export const categories = [
   { name: '其他', children: ['未分类', '临时支出', '其他'] },
 ];
 
+export const categories = defaultCategories;
+
 export const isValidCategoryPair = (category: string, subcategory: string) => {
-  return categories.some((item) => item.name === category && item.children.includes(subcategory));
+  return defaultCategories.some((item) => item.name === category && item.children.includes(subcategory));
 };

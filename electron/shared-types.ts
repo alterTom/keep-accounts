@@ -1,5 +1,26 @@
 export type PaymentMethod = '微信' | '支付宝' | '银行卡' | '现金' | '其他';
 
+export type CategoryType = 'default' | 'custom';
+
+export type CategoryItem = {
+  id: number;
+  name: string;
+  subcategory: string;
+  type: CategoryType;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CategoryInput = {
+  name: string;
+  subcategory: string;
+};
+
+export type CategoryDefinition = {
+  name: string;
+  children: string[];
+};
+
 export type Expense = {
   id: number;
   amount: number;

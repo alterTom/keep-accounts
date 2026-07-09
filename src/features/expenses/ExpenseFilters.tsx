@@ -1,14 +1,14 @@
 import { DatePicker, Input, Select, Space } from 'antd';
 import dayjs from 'dayjs';
-import { categories } from '../../shared/categories';
-import type { ExpenseFilters as ExpenseFiltersType } from '../../shared/types';
+import type { CategoryDefinition, ExpenseFilters as ExpenseFiltersType } from '../../shared/types';
 
 type Props = {
+  categories: CategoryDefinition[];
   value: ExpenseFiltersType;
   onChange(value: ExpenseFiltersType): void;
 };
 
-export function ExpenseFilters({ value, onChange }: Props) {
+export function ExpenseFilters({ categories, value, onChange }: Props) {
   const selectedCategory = categories.find((item) => item.name === value.category);
 
   return (
