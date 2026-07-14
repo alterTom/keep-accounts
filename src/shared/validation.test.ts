@@ -22,4 +22,14 @@ describe('支出输入校验', () => {
   it('拒绝不匹配的两级分类', () => {
     expect(validateExpenseInput({ ...validExpense, category: '餐饮', subcategory: '公交地铁' })).toBe('一级分类和二级分类不匹配');
   });
+
+  it('拒绝不存在的日历日期', () => {
+    expect(validateExpenseInput({ ...validExpense, date: '2026-99-99' })).toBe('日期格式必须为有效的 YYYY-MM-DD');
+  });
+
+  it('支持传入动态分类进行校验', () => {
+    expect(validateExpenseInput({ ...validExpense, category: '投资', subcategory: '基金' }, [
+      { name: '投资', children: ['基金'] },
+    ])).toBeNull();
+  });
 });

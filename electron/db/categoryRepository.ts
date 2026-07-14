@@ -101,26 +101,18 @@ export const createCategoryRepository = (database: Database.Database) => {
       }
       const nextInput = trimInput(input);
       validateCategoryInput(nextInput);
+      const usage = database.prepare(`
+        SELECT COUNT(*) AS count FROM expenses WHERE category = ? AND subcategory = ?
+      `).get(existing.name, existing.subcategory) as { count: number };
+      if (Number(usage.count) > 0) {
+        throw new Error('该分类下已有记账数据，不可修改');
+      }
       try {
-        const updateTransaction = database.transaction(() => {
-          database.prepare(`
-            UPDATE categories
-            SET name = @name, subcategory = @subcategory, updated_at = @updatedAt
-            WHERE id = @id
-          `).run({ ...nextInput, id, updatedAt: new Date().toISOString() });
-          database.prepare(`
-            UPDATE expenses
-            SET category = @name, subcategory = @subcategory, updated_at = @updatedAt
-            WHERE category = @oldName AND subcategory = @oldSubcategory
-          `).run({
-            name: nextInput.name,
-            subcategory: nextInput.subcategory,
-            oldName: existing.name,
-            oldSubcategory: existing.subcategory,
-            updatedAt: new Date().toISOString(),
-          });
-        });
-        updateTransaction();
+        database.prepare(`
+          UPDATE categories
+          SET name = @name, subcategory = @subcategory, updated_at = @updatedAt
+          WHERE id = @id
+        `).run({ ...nextInput, id, updatedAt: new Date().toISOString() });
         return get(id);
       } catch (error) {
         if (error instanceof Error && error.message.includes('UNIQUE')) {

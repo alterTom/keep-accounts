@@ -9,6 +9,7 @@ const createSchema = () => {
     CREATE TABLE expenses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       amount REAL NOT NULL,
+      amount_cents INTEGER,
       date TEXT NOT NULL,
       category TEXT NOT NULL,
       subcategory TEXT NOT NULL,
@@ -22,8 +23,8 @@ const createSchema = () => {
 
 const createExpense = (category: string, subcategory: string) => {
   return database.prepare(`
-    INSERT INTO expenses (amount, date, category, subcategory, note, payment_method, created_at, updated_at)
-    VALUES (12, '2026-07-08', ?, ?, '', '微信', '2026-07-08T00:00:00.000Z', '2026-07-08T00:00:00.000Z')
+    INSERT INTO expenses (amount, amount_cents, date, category, subcategory, note, payment_method, created_at, updated_at)
+    VALUES (12, 1200, '2026-07-08', ?, ?, '', '微信', '2026-07-08T00:00:00.000Z', '2026-07-08T00:00:00.000Z')
   `).run(category, subcategory).lastInsertRowid;
 };
 
@@ -51,7 +52,7 @@ describe('分类仓储', () => {
     expect(repository.isValidPair('餐饮', '午餐')).toBe(true);
   });
 
-  it('支持新增和修改用户自建分类', () => {
+  it('支持新增和修改未关联记账数据的用户自建分类', () => {
     const repository = createCategoryRepository(database);
 
     const created = repository.create({ name: '投资', subcategory: '基金' });
@@ -62,14 +63,14 @@ describe('分类仓储', () => {
     expect(repository.isValidPair('理财', '基金定投')).toBe(true);
   });
 
-  it('修改已关联支出记录的用户自建分类时同步更新支出记录', () => {
+  it('分类下已有记账数据时不可修改，避免改变历史流水语义', () => {
     const repository = createCategoryRepository(database);
     const created = repository.create({ name: '投资', subcategory: '基金' });
     const expenseId = createExpense('投资', '基金');
 
-    repository.update(created.id, { name: '理财', subcategory: '基金定投' });
+    expect(() => repository.update(created.id, { name: '理财', subcategory: '基金定投' })).toThrow('该分类下已有记账数据，不可修改');
 
-    expect(getExpenseCategory(expenseId)).toEqual({ category: '理财', subcategory: '基金定投' });
+    expect(getExpenseCategory(expenseId)).toEqual({ category: '投资', subcategory: '基金' });
   });
 
   it('默认分类不可修改或删除', () => {
