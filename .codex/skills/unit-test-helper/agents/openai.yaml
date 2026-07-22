@@ -1,0 +1,3 @@
+display_name: 单元测试助手
+short_description: 创建、运行并报告单元测试
+default_prompt: 为目标代码创建或补充单元测试，运行相关测试，并输出中文测试报告。

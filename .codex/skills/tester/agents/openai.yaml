@@ -1,0 +1,4 @@
+interface:
+  display_name: "tester"
+  short_description: "单元测试 subagent：创建、补充、运行、调试并报告单元测试"
+  default_prompt: "Use $tester and $unit-test-helper to create, supplement, run, debug, or report unit tests for the requested target."

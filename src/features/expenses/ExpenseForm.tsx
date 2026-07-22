@@ -6,6 +6,13 @@ import { CategorySelect } from './CategorySelect';
 import { createExpenseInput, getErrorMessage } from './expenseFormModel';
 import { PaymentMethodSelect } from './PaymentMethodSelect';
 
+/**
+ * 支出表单同时支持新增和编辑。
+ * 它负责把 Ant Design 控件状态整理成 ExpenseInput，但不承担最终数据完整性判断。
+ * 保存动作会走 preload API，主进程仓储会再次校验金额、日期、分类组合和支付方式。
+ * 分类字段由 CategorySelect 维护，隐藏 Form 字段用于保持提交模型和显示控件一致。
+ */
+
 type FormValues = {
   amount: number;
   date: dayjs.Dayjs;
@@ -27,8 +34,10 @@ export function ExpenseForm({ open, categories, expense, onClose, onSaved }: Pro
   const [form] = Form.useForm<FormValues>();
   const isEdit = Boolean(expense);
   const [saving, setSaving] = useState(false);
+  // 新建记录时使用当前第一个可用分类作为默认值，避免空分类提交到后端被拒绝。
   const firstCategory = categories[0];
 
+  // initialValues 同时服务新增和编辑场景，编辑时完整还原已有记录，新增时生成合理默认值。
   const initialValues: FormValues = useMemo(() => expense
     ? {
         amount: expense.amount,
@@ -49,6 +58,7 @@ export function ExpenseForm({ open, categories, expense, onClose, onSaved }: Pro
 
   useEffect(() => {
     if (open) {
+      // Modal 复用同一个 Form 实例，打开时显式刷新字段，避免上一次编辑内容残留。
       form.setFieldsValue(initialValues);
     }
   }, [open, expense, initialValues, form]);
@@ -57,6 +67,7 @@ export function ExpenseForm({ open, categories, expense, onClose, onSaved }: Pro
     setSaving(true);
     try {
       const values = await form.validateFields();
+      // 表单值先转换为纯数据对象，再交给 IPC；主进程仍会执行最终业务校验。
       const input = createExpenseInput(values);
       if (isEdit && expense) {
         await window.keepAccounts.updateExpense(expense.id, input);
@@ -95,6 +106,7 @@ export function ExpenseForm({ open, categories, expense, onClose, onSaved }: Pro
             </Form.Item>
           )}
         </Form.Item>
+        {/* 隐藏字段让分类选择组件与 Form 校验/提交模型保持同一份值。 */}
         <Form.Item name="category" hidden><Input /></Form.Item>
         <Form.Item name="subcategory" hidden><Input /></Form.Item>
         <Form.Item name="paymentMethod" label="支付方式">

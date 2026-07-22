@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { App } from './App';
 
 describe('首屏文案', () => {
-  it('包含应用名称', () => {
-    expect('记账App').toContain('记账App');
-  });
+  it('服务端渲染首屏骨架并包含应用名称', () => {
+    const html = renderToString(<App />);
 
-  it('包含小游戏入口', () => {
-    expect('小游戏').toContain('小游戏');
+    expect(html).toContain('记账App');
+    expect(html).toContain('小游戏');
+    expect(html).toContain('新增支出');
   });
 });

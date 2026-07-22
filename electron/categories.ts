@@ -1,24 +1,14 @@
-export type CategoryType = 'default' | 'custom';
+import type { CategoryDefinition, CategoryInput, CategoryItem, CategoryType } from './shared-types.js';
 
-export type CategoryDefinition = {
-  name: string;
-  children: string[];
-};
+export type { CategoryDefinition, CategoryInput, CategoryItem, CategoryType };
 
-export type CategoryItem = {
-  id: number;
-  name: string;
-  subcategory: string;
-  type: CategoryType;
-  createdAt: string;
-  updatedAt: string;
-};
+/**
+ * categories.ts 是主进程默认分类种子数据来源。
+ * 仓储层启动时会用这些分类执行 INSERT OR IGNORE，确保首次安装和版本升级都能补齐内置分类。
+ * 默认分类名称会写入历史支出流水，随意改名会改变历史账务语义，因此变更前需要迁移策略。
+ */
 
-export type CategoryInput = {
-  name: string;
-  subcategory: string;
-};
-
+// 默认分类是数据库首次初始化的种子数据；名称变更会影响已有历史流水的分类含义。
 export const defaultCategories: CategoryDefinition[] = [
   { name: '餐饮', children: ['早餐', '午餐', '晚餐', '饮料咖啡', '零食水果', '外卖', '聚餐'] },
   { name: '交通', children: ['公交地铁', '打车网约车', '火车高铁', '飞机', '加油充电', '停车过路费', '车辆保养'] },
@@ -34,6 +24,7 @@ export const defaultCategories: CategoryDefinition[] = [
 
 export const categories = defaultCategories;
 
+// 该默认分类校验仅用于内置分类判断；用户自建分类的合法性由数据库仓储实时查询。
 export const isValidCategoryPair = (category: string, subcategory: string) => {
   return defaultCategories.some((item) => item.name === category && item.children.includes(subcategory));
 };

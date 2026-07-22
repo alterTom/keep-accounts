@@ -8,11 +8,18 @@ import {
   type SnakeGameStatus,
 } from './snakeGameModel';
 
+/**
+ * SnakeGame 是小游戏的渲染和键盘交互层。
+ * 真正的移动、碰撞和计分规则都放在 snakeGameModel，组件只负责定时推进和绘制棋盘。
+ * 键盘监听会避开输入框，避免用户在记账表单输入时被小游戏抢走方向键或 WASD。
+ */
+
 const { Text } = Typography;
 
 const boardSize = 16;
 const tickMs = 140;
 
+// 同时支持方向键和 WASD，便于桌面用户用键盘快速操作。
 const keyDirection: Record<string, SnakeDirection> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
@@ -43,6 +50,7 @@ export function SnakeGame() {
       return undefined;
     }
 
+    // 只有 playing 状态启动定时器，暂停和结束时清理 interval，避免后台持续推进状态。
     const timer = window.setInterval(() => {
       setGame((current) => advanceSnakeGame(current));
     }, tickMs);
@@ -53,6 +61,7 @@ export function SnakeGame() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+        // 用户在表单输入时不抢占方向键和 WASD，避免影响记账录入体验。
         return;
       }
 
@@ -63,6 +72,7 @@ export function SnakeGame() {
 
       event.preventDefault();
       setGame((current) => {
+        // 准备状态下按方向键即可开始游戏，减少必须点击“开始”的交互成本。
         const nextGame = current.status === 'ready' ? { ...current, status: 'playing' as const } : current;
         return changeDirection(nextGame, direction);
       });
@@ -73,6 +83,7 @@ export function SnakeGame() {
   }, []);
 
   const cells = useMemo(() => {
+    // 棋盘格坐标由 boardSize 派生，缓存后避免每次分数变化都重新构造固定坐标数组。
     return Array.from({ length: game.boardSize * game.boardSize }, (_, index) => ({
       x: index % game.boardSize,
       y: Math.floor(index / game.boardSize),
@@ -88,6 +99,7 @@ export function SnakeGame() {
 
   const pauseGame = () => {
     setGame((current) => {
+      // 同一个按钮在 playing/paused 之间切换，其他状态保持不变，避免结束后被误恢复。
       if (current.status === 'playing') {
         return { ...current, status: 'paused' };
       }
@@ -108,6 +120,7 @@ export function SnakeGame() {
   };
 
   const isSnakeCell = (x: number, y: number) => game.snake.some((point) => point.x === x && point.y === y);
+  // 食物和蛇身按坐标判断 class，渲染层不关心状态机内部的移动细节。
   const isFoodCell = (x: number, y: number) => game.food.x === x && game.food.y === y;
 
   return (

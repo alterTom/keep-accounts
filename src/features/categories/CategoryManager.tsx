@@ -3,6 +3,12 @@ import { useEffect, useState } from 'react';
 import type { CategoryInput, CategoryItem } from '../../shared/types';
 import { getErrorMessage } from '../expenses/expenseFormModel';
 
+/**
+ * 分类管理弹窗用于维护用户自建一级/二级分类。
+ * 默认分类在前端禁用编辑和删除按钮，后端仍会执行最终保护，防止绕过 UI 的 IPC 调用。
+ * 分类变更后通过 onChanged 让 App 同步刷新分类选项和支出数据，避免表单选项过期。
+ */
+
 type Props = {
   open: boolean;
   categories: CategoryItem[];
@@ -19,12 +25,14 @@ export function CategoryManager({ open, categories, onClose, onChanged }: Props)
 
   useEffect(() => {
     if (!open) {
+      // 关闭弹窗时清空编辑状态，避免下次打开仍处于修改上一条分类的模式。
       form.resetFields();
       setEditingCategory(null);
     }
   }, [open, form]);
 
   const startEdit = (category: CategoryItem) => {
+    // 编辑分类前把当前值写入表单；默认分类按钮禁用，后端仍会再次保护。
     setEditingCategory(category);
     form.setFieldsValue({ name: category.name, subcategory: category.subcategory });
   };
@@ -39,6 +47,7 @@ export function CategoryManager({ open, categories, onClose, onChanged }: Props)
     try {
       const values = await form.validateFields();
       if (editingCategory) {
+        // 自建分类修改可能影响历史流水，因此后端会拒绝已被支出记录引用的分类。
         await window.keepAccounts.updateCategory(editingCategory.id, values);
         message.success('分类已更新');
       } else {
@@ -56,6 +65,7 @@ export function CategoryManager({ open, categories, onClose, onChanged }: Props)
 
   const deleteCategory = async (category: CategoryItem) => {
     try {
+      // 删除分类前由仓储层检查默认分类和历史流水占用，前端只负责用户交互确认。
       await window.keepAccounts.deleteCategory(category.id);
       message.success('分类已删除');
       await onChanged();

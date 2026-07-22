@@ -1,0 +1,4 @@
+interface:
+  display_name: "comments-check"
+  short_description: "检查代码注释覆盖、准确性和清晰度"
+  default_prompt: "Use $comments-check to review code comments for missing coverage, mismatch with implementation, and clarity."

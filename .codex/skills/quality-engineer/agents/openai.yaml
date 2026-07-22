@@ -1,0 +1,4 @@
+interface:
+  display_name: "quality-engineer"
+  short_description: "质量工程 subagent：注释检查、安全审计和综合质量风险评估"
+  default_prompt: "Use $quality-engineer with $comments-check and $security-audit to review the requested code for comments, security, maintainability, reliability, testing risk, and project consistency."

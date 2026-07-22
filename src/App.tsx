@@ -10,13 +10,23 @@ import { ExpenseForm } from './features/expenses/ExpenseForm';
 import { ExpenseList } from './features/expenses/ExpenseList';
 import { CategorySummary } from './features/statistics/CategorySummary';
 import { SummaryCards } from './features/statistics/SummaryCards';
+import { getErrorMessage } from './features/expenses/expenseFormModel';
 import { groupCategoryItems } from './shared/categories';
 import type { CategoryDefinition, CategoryItem, Expense, ExpenseFilters as ExpenseFiltersType, ExpenseSummary } from './shared/types';
+
+/**
+ * App 是渲染进程的页面协调层。
+ * 它不直接访问数据库或文件系统，只通过 window.keepAccounts 调用 preload 暴露的业务 API。
+ * 列表、统计、分类选项和弹窗状态都在这里汇总，确保新增、编辑、删除、分类维护后刷新口径一致。
+ * 组件内部的错误处理以中文 message 展示，避免异步 IPC 失败时界面静默无响应。
+ * 复杂业务规则仍由主进程仓储兜底，前端主要负责用户交互、筛选条件和展示状态。
+ */
 
 const { Content, Header } = Layout;
 const { Title, Text } = Typography;
 
 export function App() {
+  // 默认筛选当前月份，确保首页统计和列表都围绕用户最常看的本月支出展开。
   const [filters, setFilters] = useState<ExpenseFiltersType>({ month: dayjs().format('YYYY-MM') });
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [summary, setSummary] = useState<ExpenseSummary | null>(null);
@@ -29,20 +39,32 @@ export function App() {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
   const loadCategories = async () => {
-    const nextCategories = await window.keepAccounts.listCategories();
-    setCategoryItems(nextCategories);
-    setCategoryOptions(groupCategoryItems(nextCategories));
+    try {
+      const nextCategories = await window.keepAccounts.listCategories();
+      setCategoryItems(nextCategories);
+      // 表单下拉需要按一级分类聚合二级分类，管理表格则保留数据库原始分类行。
+      setCategoryOptions(groupCategoryItems(nextCategories));
+    } catch (error) {
+      message.error(getErrorMessage(error));
+    }
   };
 
+  /**
+   * 加载当前筛选范围内的支出列表和汇总数据。
+   * Promise.all 让列表和统计尽量同时更新，finally 保证任何失败都能结束 loading 状态。
+   */
   const loadData = async () => {
     setLoading(true);
     try {
+      // 列表和汇总使用同一筛选月份并行加载，避免用户看到列表和统计口径短暂不一致。
       const [nextExpenses, nextSummary] = await Promise.all([
         window.keepAccounts.listExpenses(filters),
         window.keepAccounts.getSummary(filters.month ?? dayjs().format('YYYY-MM')),
       ]);
       setExpenses(nextExpenses);
       setSummary(nextSummary);
+    } catch (error) {
+      message.error(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -57,22 +79,30 @@ export function App() {
   }, [filters]);
 
   const reloadCategoriesAndData = async () => {
+    // 分类变化可能影响表单选项和当前列表展示，因此保存分类后同时刷新分类和支出数据。
     await loadCategories();
     await loadData();
   };
 
   const deleteExpense = async (id: number) => {
-    await window.keepAccounts.deleteExpense(id);
-    message.success('支出记录已删除');
-    await loadData();
+    try {
+      await window.keepAccounts.deleteExpense(id);
+      message.success('支出记录已删除');
+      // 删除成功后立即刷新当前筛选范围，避免表格中残留已删除记录。
+      await loadData();
+    } catch (error) {
+      message.error(getErrorMessage(error));
+    }
   };
 
   const openCreateForm = () => {
+    // 新建时清空编辑对象，表单组件会基于当前分类列表生成默认值。
     setEditingExpense(null);
     setFormOpen(true);
   };
 
   const openEditForm = (expense: Expense) => {
+    // 编辑对象完整传入表单，避免列表字段和保存字段之间出现隐式二次查询。
     setEditingExpense(expense);
     setFormOpen(true);
   };

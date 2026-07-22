@@ -1,24 +1,14 @@
-export type CategoryType = 'default' | 'custom';
+import type { CategoryDefinition, CategoryInput, CategoryItem, CategoryType } from './types';
 
-export type CategoryDefinition = {
-  name: string;
-  children: string[];
-};
+export type { CategoryDefinition, CategoryInput, CategoryItem, CategoryType };
 
-export type CategoryItem = {
-  id: number;
-  name: string;
-  subcategory: string;
-  type: CategoryType;
-  createdAt: string;
-  updatedAt: string;
-};
+/**
+ * categories.ts 保存渲染进程需要了解的默认分类和分类聚合工具。
+ * 默认分类用于新建数据库的内置分类语义，也用于前端在没有动态分类时的兜底校验。
+ * 用户自建分类来自数据库，因此 UI 下拉展示时必须用 groupCategoryItems 对扁平行做聚合。
+ */
 
-export type CategoryInput = {
-  name: string;
-  subcategory: string;
-};
-
+// 默认分类是新数据库初始化和前端兜底校验的共同来源，改动会影响历史分类语义。
 export const defaultCategories: CategoryDefinition[] = [
   { name: '餐饮', children: ['早餐', '午餐', '晚餐', '饮料咖啡', '零食水果', '外卖', '聚餐'] },
   { name: '交通', children: ['公交地铁', '打车网约车', '火车高铁', '飞机', '加油充电', '停车过路费', '车辆保养'] },
@@ -34,6 +24,7 @@ export const defaultCategories: CategoryDefinition[] = [
 
 export const categories = defaultCategories;
 
+// 将数据库扁平分类行聚合成级联下拉结构，保留数据库返回顺序以匹配管理界面展示。
 export const groupCategoryItems = (items: CategoryItem[]): CategoryDefinition[] => {
   const grouped = new Map<string, string[]>();
   for (const item of items) {
@@ -43,5 +34,6 @@ export const groupCategoryItems = (items: CategoryItem[]): CategoryDefinition[] 
 };
 
 export const isValidCategoryPair = (category: string, subcategory: string) => {
+  // 该工具只校验内置默认分类；动态自建分类由主进程仓储按数据库状态校验。
   return defaultCategories.some((item) => item.name === category && item.children.includes(subcategory));
 };

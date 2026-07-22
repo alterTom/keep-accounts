@@ -1,0 +1,4 @@
+interface:
+  display_name: "security-audit"
+  short_description: "审计敏感信息泄露、SQL 注入、明文配置和其他安全隐患"
+  default_prompt: "Use $security-audit to audit the requested code or configuration for leaked secrets, injection risks, plaintext sensitive data, and other security issues."

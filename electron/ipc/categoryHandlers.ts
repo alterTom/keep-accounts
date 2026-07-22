@@ -4,6 +4,7 @@ import type { CategoryInput } from '../shared-types.js';
 
 type CategoryRepository = ReturnType<typeof createCategoryRepository>;
 
+// 分类 IPC 只转发业务动作，默认分类保护和占用检查由 repository 层统一保证。
 export const registerCategoryHandlers = (repository: CategoryRepository) => {
   ipcMain.handle('categories:list', () => repository.list());
   ipcMain.handle('categories:create', (_event, input: CategoryInput) => repository.create(input));
